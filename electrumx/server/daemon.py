@@ -264,3 +264,5 @@ class Daemon(object):
 
         If the daemon has not been queried yet this returns None.'''
         return self._height
+
+    '''create one async function for create transaction'''

@@ -12,6 +12,7 @@
 Not currently documented; might become easier to use in future.
 '''
 
+import utils.session
 import argparse
 import asyncio
 

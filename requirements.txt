@@ -3,3 +3,6 @@ pylru
 plyvel
 uvloop
 aiorpcx[ws]>=0.22,<0.23
+electrumx
+cpp-evrprogpow
+evrmore

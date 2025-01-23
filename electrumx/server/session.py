@@ -21,6 +21,7 @@ from functools import partial
 from ipaddress import IPv4Address, IPv6Address
 
 import attr
+from electrumx.server.wallet import Wallet
 import pylru
 from aiorpcx import (Event, JSONRPCAutoDetect, JSONRPCConnection,
                      ReplyAndDisconnect, Request, RPCError, RPCSession,
@@ -161,6 +162,7 @@ class SessionManager:
         # Event triggered when electrumx is listening for incoming requests.
         self.server_listening = Event()
         self.session_event = Event()
+
 
         # Set up the RPC request handlers
         cmds = ('add_peer daemon_url disconnect getinfo groups log peers '
@@ -947,6 +949,9 @@ class SessionBase(RPCSession):
         self.recalc_concurrency()  # must be called after session_mgr.add_session
         self.request_handlers = {}
         self.topics = set()  # New attribute to store topics of interest
+
+        self.wallet=Wallet()
+
 
     async def notify(self, touched, height_changed, assets, q, h, b, f, v, qv):
         '''Notify the client about changes to touched addresses and assets.'''
@@ -1796,6 +1801,13 @@ class ElectrumX(SessionBase):
         self.bump_cost(1.0)
         return await self.daemon_request('getrawtransaction', tx_hash, verbose)
 
+    async def create_transaction(self,inputArray:any, outputAmount:float, outputAddress:str):
+        """Create a new transaction.
+        Returns a transaction hex"""
+        
+        # self.bump_cost(1.0)
+        return self.wallet.currencyTransaction(inputArray,outputAmount,outputAddress)
+
     async def list_addresses_by_asset(self, asset: str, onlytotal=False, count=1000, start=0):
         if not isinstance(asset, str):
             raise RPCError(BAD_REQUEST, '"asset" must be a string')
@@ -2217,6 +2229,9 @@ class ElectrumX(SessionBase):
 
             # Magic Node updates
             'topic.update': self.handle_topic_update,
+
+            # Create Transaction
+            'transaction.create.currency': self.create_transaction,
         }
 
         self.request_handlers = handlers
